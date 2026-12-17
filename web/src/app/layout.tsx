@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
+import { URL_SITIO } from "@/lib/sitio";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,7 +22,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://weeksport.vercel.app"),
+  metadataBase: new URL(URL_SITIO),
   title: {
     default: "WEEKSPORT — Indumentaria Deportiva",
     template: "%s | WEEKSPORT",
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "WEEKSPORT — Indumentaria Deportiva",
     description: "Catálogo de indumentaria deportiva. Pedidos por WhatsApp.",
-    url: "https://weeksport.vercel.app",
+    url: URL_SITIO,
     siteName: "WEEKSPORT",
     images: [
       {
@@ -70,7 +71,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="es"
+      lang="es-AR"
+      data-scroll-behavior="smooth"
       className={`${inter.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[#0F0F12] text-white">

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react'
 import type { ProductoTarjeta } from '@/types'
 import { ProductCard } from './ProductCard'
 import { useSearch } from '@/context/SearchContext'
+import { coincide } from './buscar'
 
 interface CatalogClientProps {
   productos: ProductoTarjeta[];
@@ -26,12 +27,7 @@ export function CatalogClient({ productos, activeCategoryId = null }: CatalogCli
       }
     }
     
-    if (searchQuery.trim() !== '') {
-      const query = searchQuery.toLowerCase()
-      result = result.filter(p => p.nombre.toLowerCase().includes(query))
-    }
-    
-    return result
+    return result.filter(p => coincide(p.nombre, searchQuery))
   }, [productos, activeCategoryId, searchQuery])
 
   const cantidadVisible = pagination.key === filterKey ? pagination.count : 12

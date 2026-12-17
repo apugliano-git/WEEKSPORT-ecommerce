@@ -110,7 +110,7 @@ export async function Footer() {
         <div className="mt-12 text-center">
           <Link 
             href="/admin/login" 
-            className="font-sans text-xs text-zinc-600 hover:text-zinc-400 transition-colors"
+            className="font-sans text-xs text-zinc-400 hover:text-white transition-colors"
           >
             ¿Es administrador del comercio? Ingrese aquí.
           </Link>
@@ -118,10 +118,10 @@ export async function Footer() {
 
         {/* Aviso Legal y Copyright */}
         <div className="mt-16 pt-6 border-t border-white/5 text-center flex flex-col gap-2">
-          <p className="font-sans text-[10px] text-gray-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="font-sans text-[11px] text-gray-400 max-w-2xl mx-auto leading-relaxed">
             {texto_legal}
           </p>
-          <p className="font-sans text-[10px] text-gray-600">
+          <p className="font-sans text-[11px] text-gray-400">
             &copy; {copyright_anio}. Todos los derechos reservados.
           </p>
         </div>

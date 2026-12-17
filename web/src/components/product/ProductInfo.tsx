@@ -139,6 +139,7 @@ export function ProductInfo({ producto }: ProductInfoProps) {
                 return (
                   <button
                     key={color}
+                    aria-pressed={isSelected}
                     onClick={() => {
                       if (selectedColor === color) return;
                       setSelectedColor(color)
@@ -176,6 +177,8 @@ export function ProductInfo({ producto }: ProductInfoProps) {
                   return (
                     <button
                       key={talle}
+                      aria-pressed={isSelected}
+                      aria-label={hasStock ? `Talle ${talle}` : `Talle ${talle}, sin stock`}
                       onClick={() => {
                         setSelectedTalle(talle)
                         setQuantity(1)
@@ -201,6 +204,7 @@ export function ProductInfo({ producto }: ProductInfoProps) {
             <div className="flex items-center border border-white/20 rounded-full bg-[#1A1A20] px-2 py-1">
               <button 
                 onClick={handleDecrease}
+                aria-label="Reducir cantidad"
                 disabled={quantity <= 1 || isDisabled}
                 className="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white disabled:opacity-50"
               >
@@ -209,6 +213,7 @@ export function ProductInfo({ producto }: ProductInfoProps) {
               <span className="w-8 text-center font-medium">{quantity}</span>
               <button 
                 onClick={handleIncrease}
+                aria-label="Aumentar cantidad"
                 disabled={isDisabled || (selectedVariante && quantity >= selectedVariante.cantidad)}
                 className="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white disabled:opacity-50"
               >

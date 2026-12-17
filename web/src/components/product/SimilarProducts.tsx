@@ -27,7 +27,7 @@ export function SimilarProducts({ similares, categoriaId }: SimilarProductsProps
 
       <div className="mt-12 flex justify-center">
         <Link 
-          href={`/?categoria=${categoriaId}`}
+          href={`/?categoria=${categoriaId}#catalogo`}
           className="px-8 py-3 rounded-full border border-white/20 text-white font-medium hover:border-[#F400A1] hover:text-[#F400A1] hover:bg-[#F400A1]/5 transition-all duration-300"
         >
           Ver más

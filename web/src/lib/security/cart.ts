@@ -20,7 +20,7 @@ function isProducto(value: unknown): value is Producto {
   const product = value as Record<string, unknown>
   return typeof product.id === 'string'
     && typeof product.nombre === 'string'
-    && typeof product.descripcion === 'string'
+    && (product.descripcion === null || typeof product.descripcion === 'string')
     && typeof product.categoria_id === 'string'
     && Array.isArray(product.imagenes)
     && product.imagenes.every(image => typeof image === 'string')
@@ -44,8 +44,7 @@ export function parseStoredCart(serialized: string | null): CartItem[] {
   if (!serialized) return []
   try {
     const parsed: unknown = JSON.parse(serialized)
-    if (!Array.isArray(parsed) || !parsed.every(isCartItem)) return []
-    return parsed
+    return Array.isArray(parsed) ? parsed.filter(isCartItem) : []
   } catch {
     return []
   }

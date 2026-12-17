@@ -18,7 +18,7 @@ export interface VarianteStock {
 export interface Producto {
   id: string;
   nombre: string;
-  descripcion: string;
+  descripcion: string | null;
   categoria_id: string;
   imagenes: string[];
   activo: boolean;

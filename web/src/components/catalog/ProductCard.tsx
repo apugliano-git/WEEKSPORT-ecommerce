@@ -48,15 +48,15 @@ export function ProductCard({ producto }: ProductCardProps) {
             <span className="block w-full mt-2 pt-2 pb-1 border-t border-[#F400A1]/25 text-center font-display text-2xl sm:text-3xl font-black italic uppercase tracking-[0.12em] text-[#F400A1] [text-shadow:0_0_16px_rgba(244,0,161,0.25)]">Oferta</span>
           ) : precioPromo ? (
             <div className="flex flex-col gap-0.5">
-              <span className="text-base font-bold font-display text-[#F400A1]">
+              <span className="text-base font-bold font-display text-[#FF2BB0]">
                 {precioPromo.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
               </span>
-              {!producto.promocion_sin_precio_anterior && <span className="text-xs text-gray-500 line-through leading-none">
+              {!producto.promocion_sin_precio_anterior && <span className="text-xs text-gray-400 line-through leading-none">
                 {precioBase.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
               </span>}
             </div>
           ) : (
-            <span className="text-base font-bold font-display text-[#F400A1]">
+            <span className="text-base font-bold font-display text-[#FF2BB0]">
               {producto.variosPrecios && <span className="text-xs font-medium text-gray-400">Desde </span>}
               {precioBase 
                 ? precioBase.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' }) 

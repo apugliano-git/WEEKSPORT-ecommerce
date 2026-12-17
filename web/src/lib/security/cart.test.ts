@@ -20,4 +20,14 @@ describe('parseStoredCart', () => {
     expect(parseStoredCart(JSON.stringify([{ ...validCartItem, cantidad: 0 }]))).toEqual([])
     expect(parseStoredCart('{not-json')).toEqual([])
   })
+
+  it('descarta solo el artículo inválido y conserva el resto', () => {
+    const roto = { ...validCartItem, variante: null }
+    expect(parseStoredCart(JSON.stringify([roto, validCartItem]))).toEqual([validCartItem])
+  })
+
+  it('acepta productos sin descripción, que la base permite', () => {
+    const sinDescripcion = { ...validCartItem, producto: { ...validCartItem.producto, descripcion: null } }
+    expect(parseStoredCart(JSON.stringify([sinDescripcion]))).toHaveLength(1)
+  })
 })

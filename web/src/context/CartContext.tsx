@@ -1,13 +1,16 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import React, { createContext, useCallback, useContext, useState, useEffect, useRef, ReactNode } from 'react'
 import { CartItem, Producto, VarianteStock } from '@/types'
 import { parseStoredCart } from '@/lib/security/cart'
+import { actualizarCarrito, type VarianteVigente } from '@/lib/tienda/carrito'
 import { cartItemSubtotal } from '@/utils/cartPricing'
 
 interface CartContextType {
   cart: CartItem[];
   isLoaded: boolean;
+  /** Cambios de precio o stock detectados desde que se armó el carrito. */
+  avisos: string[];
   addItem: (producto: Producto, variante: VarianteStock, cantidad?: number) => void;
   removeItem: (variante_id: string) => void;
   updateQuantity: (variante_id: string, cantidad: number) => void;
@@ -25,6 +28,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([])
   const [isLoaded, setIsLoaded] = useState(false)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [avisos, setAvisos] = useState<string[]>([])
+  const cartRef = useRef(cart)
+  useEffect(() => { cartRef.current = cart }, [cart])
+
+  const ponerAlDia = useCallback(async () => {
+    const ids = cartRef.current.map(item => item.variante_id)
+    if (ids.length === 0) return
+    try {
+      const respuesta = await fetch(`/api/tienda/carrito?ids=${ids.join(',')}`)
+      if (!respuesta.ok) return
+      const resultado = actualizarCarrito(cartRef.current, ids, await respuesta.json() as VarianteVigente[])
+      setCart(resultado.cart)
+      if (resultado.avisos.length > 0) setAvisos(resultado.avisos)
+    } catch {
+      // Sin conexión se conserva lo guardado: el comercio confirma el pedido por WhatsApp.
+    }
+  }, [])
 
   useEffect(() => {
     // localStorage is unavailable during SSR, so hydration must happen after mount.
@@ -32,6 +52,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart(parseStoredCart(window.localStorage.getItem('weeksport_cart')))
     setIsLoaded(true)
   }, [])
+
+  // Al abrir el carrito se consultan precio y stock actuales
+  useEffect(() => {
+    if (isDrawerOpen && isLoaded) void ponerAlDia()
+  }, [isDrawerOpen, isLoaded, ponerAlDia])
 
   // Guardar en localStorage cada vez que el carrito cambia
   useEffect(() => {
@@ -50,7 +75,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
             : item
         )
       }
-      return [...prevCart, { variante_id: variante.id, producto, variante, cantidad }]
+      // Sin las demás variantes: ocupaban casi todo lo guardado y quedaban viejas.
+      return [...prevCart, { variante_id: variante.id, producto: { ...producto, variantes_stock: undefined }, variante, cantidad: Math.min(cantidad, variante.cantidad) }]
     })
     setIsDrawerOpen(true) // Open drawer automatically when item is added
   }
@@ -78,13 +104,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const totalPrice = cart.reduce((acc, item) => acc + cartItemSubtotal(item), 0)
 
   const openDrawer = () => setIsDrawerOpen(true)
-  const closeDrawer = () => setIsDrawerOpen(false)
+  const closeDrawer = () => {
+    setIsDrawerOpen(false)
+    setAvisos([])
+  }
 
   return (
     <CartContext.Provider
       value={{
         cart,
         isLoaded,
+        avisos,
         addItem,
         removeItem,
         updateQuantity,

@@ -7,7 +7,7 @@ import { procesarCheckoutWhatsApp } from '@/utils/whatsapp'
 import { cartItemSubtotal } from '@/utils/cartPricing'
 
 export function CartDrawer({ telefonoWhatsapp }: { telefonoWhatsapp: string }) {
-  const { cart, isDrawerOpen, closeDrawer, removeItem, updateQuantity, totalPrice } = useCart()
+  const { cart, avisos, isDrawerOpen, closeDrawer, removeItem, updateQuantity, totalPrice } = useCart()
   const [nombre, setNombre] = useState('')
 
   const handleCheckout = (e: React.FormEvent) => {
@@ -26,7 +26,7 @@ export function CartDrawer({ telefonoWhatsapp }: { telefonoWhatsapp: string }) {
       />
       
       {/* Drawer */}
-      <div className={`fixed inset-y-0 right-0 z-[100] w-full sm:w-[420px] flex flex-col bg-[#1A1A20] shadow-2xl border-l border-white/10 transform transition-transform duration-300 ease-in-out ${isDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div role="dialog" aria-label="Tu carrito" inert={!isDrawerOpen} className={`fixed inset-y-0 right-0 z-[100] w-full sm:w-[420px] flex flex-col bg-[#1A1A20] shadow-2xl border-l border-white/10 transform transition-transform duration-300 ease-in-out ${isDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-white/10">
@@ -40,6 +40,11 @@ export function CartDrawer({ telefonoWhatsapp }: { telefonoWhatsapp: string }) {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+          {avisos.length > 0 && (
+            <ul role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200 flex flex-col gap-1">
+              {avisos.map(aviso => <li key={aviso}>{aviso}</li>)}
+            </ul>
+          )}
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-gray-500">
               <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-4 opacity-50">
@@ -70,7 +75,7 @@ export function CartDrawer({ telefonoWhatsapp }: { telefonoWhatsapp: string }) {
                     <p className="text-xs text-gray-400 mt-1">
                       {item.variante.talle} | {item.variante.color}
                     </p>
-                    <p className="text-sm font-bold text-[#F400A1] mt-1">
+                    <p className="text-sm font-bold text-[#FF2BB0] mt-1">
                       {cartItemSubtotal(item).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
                     </p>
                   </div>

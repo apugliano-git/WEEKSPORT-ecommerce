@@ -5,8 +5,9 @@ import { ProductDetail } from './ProductDetail'
 import { CartProvider } from '@/context/CartContext'
 import type { Producto } from '@/types'
 
+const descripcionProducto = 'Algodón: top y short.\nLino: camisa y pantalón.'
 const producto: Producto = {
-  id: 'test', nombre: 'Conjunto', descripcion: 'Algodón: top y short.\nLino: camisa y pantalón.',
+  id: 'test', nombre: 'Conjunto', descripcion: descripcionProducto,
   categoria_id: 'cat', imagenes: [], activo: true, tipo_talle: 'unico', created_at: '',
   variantes_stock: [{ id: 'v1', producto_id: 'test', talle: 'Único', color: 'Algodón', cantidad: 3, precio: 20000, visible_en_catalogo: true }],
 }
@@ -14,12 +15,12 @@ const producto: Producto = {
 it('lee precio y descripción antes de los controles, sin duplicar la descripción', () => {
   const html = renderToStaticMarkup(<CartProvider><ProductDetail producto={producto} similares={[]} /></CartProvider>)
   const precio = html.indexOf('20.000,00')
-  const descripcion = html.indexOf(producto.descripcion)
+  const descripcion = html.indexOf(descripcionProducto)
   const color = html.indexOf('>Color<')
   expect(precio).toBeGreaterThan(-1)
   expect(descripcion).toBeGreaterThan(precio)
   expect(color).toBeGreaterThan(descripcion)
-  expect(html.split(producto.descripcion)).toHaveLength(2)
+  expect(html.split(descripcionProducto)).toHaveLength(2)
   expect(html).toContain('Seleccioná un talle')
 })
 
