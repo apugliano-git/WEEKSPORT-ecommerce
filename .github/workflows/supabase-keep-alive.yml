@@ -16,9 +16,8 @@ jobs:
           echo "Haciendo petición a Supabase para evitar que se apague..."
           STATUSCODE=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/?apikey=${{ secrets.SUPABASE_ANON_KEY }}")
-          
+            "${{ secrets.SUPABASE_URL }}/rest/v1/categorias?select=id&limit=1")
+
           if [ "$STATUSCODE" -eq 200 ]; then
             echo "Ping exitoso. Código: $STATUSCODE"
           else
