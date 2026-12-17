@@ -3,11 +3,11 @@
 import { useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductDetail } from './ProductDetail';
-import { Producto } from '@/types';
+import type { Producto, ProductoTarjeta } from '@/types';
 
 interface ProductModalProps {
   producto: Producto;
-  similares: Producto[];
+  similares: ProductoTarjeta[];
 }
 
 export function ProductModal({ producto, similares }: ProductModalProps) {

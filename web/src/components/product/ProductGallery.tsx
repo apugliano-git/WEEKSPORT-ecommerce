@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
+import Image from 'next/image'
 
 interface ProductGalleryProps {
   imagenes: string[]
@@ -53,11 +54,14 @@ export function ProductGallery({ imagenes, nombre }: ProductGalleryProps) {
         {displayImages.map((img, i) => (
           <div key={i} className="snap-center w-full h-full shrink-0 relative flex items-center justify-center">
             {img ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={img}
                 alt={`${nombre} - Vista ${i + 1}`}
-                className="w-full h-full object-cover"
+                fill
+                sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchPriority={i === 0 ? 'high' : 'auto'}
+                className="object-cover"
               />
             ) : (
               <span className="text-white/50 text-sm">Sin imagen</span>

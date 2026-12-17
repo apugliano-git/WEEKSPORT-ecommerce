@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
+import { getImageProps } from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import Autoplay from 'embla-carousel-autoplay'
 
@@ -11,6 +12,35 @@ export type Slide = {
   pos_y_desktop: number;
   pos_y_mobile: number;
   pos_x_mobile: number;
+}
+
+const IMAGEN_GENERICA = 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop'
+
+/** Una sola descarga por pantalla: el navegador elige la versión de celular o la de escritorio. */
+function SlideImagen({ slide, prioritaria }: { slide: Slide; prioritaria: boolean }) {
+  const comun = { alt: '', fill: true, sizes: '100vw' } as const
+  const { props: { srcSet: escritorio } } = getImageProps({ ...comun, src: slide.desktop_url || IMAGEN_GENERICA })
+  const { props: { style, ...celular } } = getImageProps({
+    ...comun,
+    src: slide.mobile_url || slide.desktop_url || IMAGEN_GENERICA,
+    loading: prioritaria ? 'eager' : 'lazy',
+    fetchPriority: prioritaria ? 'high' : 'auto',
+  })
+  const posicion = {
+    '--pos-celular': `${slide.pos_x_mobile ?? 50}% ${slide.pos_y_mobile ?? 50}%`,
+    '--pos-escritorio': `50% ${slide.pos_y_desktop ?? 50}%`,
+  } as React.CSSProperties
+  return (
+    <picture>
+      <source media="(min-width: 768px)" srcSet={escritorio} sizes="100vw" />
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- getImageProps ya entrega el alt */}
+      <img
+        {...celular}
+        style={{ ...style, ...posicion }}
+        className="object-cover object-[var(--pos-celular)] md:object-[var(--pos-escritorio)]"
+      />
+    </picture>
+  )
 }
 
 interface HeroBannerProps {
@@ -65,8 +95,8 @@ export function HeroBanner({
   const displaySlides: Slide[] = heroSlides && heroSlides.length > 0 ? heroSlides : [
     {
       id: 'legacy-or-default',
-      desktop_url: heroImagenUrl || 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop',
-      mobile_url: heroImagenUrlMobile || heroImagenUrl || 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop',
+      desktop_url: heroImagenUrl || '',
+      mobile_url: heroImagenUrlMobile || heroImagenUrl || '',
       pos_y_desktop: heroImagenPosicionYDesktop,
       pos_y_mobile: heroImagenPosicionYMobile,
       pos_x_mobile: heroImagenPosicionMobile
@@ -81,25 +111,9 @@ export function HeroBanner({
       {/* Carrusel - Embla */}
       <div className="absolute inset-0 overflow-hidden" ref={emblaRef}>
         <div className="flex h-full touch-pan-y">
-          {displaySlides.map((slide) => (
+          {displaySlides.map((slide, index) => (
             <div key={slide.id} className="relative flex-[0_0_100%] min-w-0 h-full">
-              {/* Background Image - Desktop */}
-              <div 
-                className="absolute inset-0 bg-cover hidden md:block"
-                style={{ 
-                  backgroundImage: `url(${slide.desktop_url || 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop'})`,
-                  backgroundPosition: `center ${slide.pos_y_desktop ?? 50}%` 
-                }}
-              />
-              
-              {/* Background Image - Mobile */}
-              <div 
-                className="absolute inset-0 bg-cover md:hidden"
-                style={{ 
-                  backgroundImage: `url(${slide.mobile_url || slide.desktop_url || 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop'})`,
-                  backgroundPosition: `${slide.pos_x_mobile ?? 50}% ${slide.pos_y_mobile ?? 50}%` 
-                }}
-              />
+              <SlideImagen slide={slide} prioritaria={index === 0} />
             </div>
           ))}
         </div>

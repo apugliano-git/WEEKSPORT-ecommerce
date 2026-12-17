@@ -1,12 +1,12 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { Producto } from '@/types'
+import type { ProductoTarjeta } from '@/types'
 import { ProductCard } from './ProductCard'
 import { useSearch } from '@/context/SearchContext'
 
 interface CatalogClientProps {
-  productos: Producto[];
+  productos: ProductoTarjeta[];
   activeCategoryId?: string | null;
 }
 

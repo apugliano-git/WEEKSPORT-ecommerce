@@ -6,15 +6,7 @@ export async function proxy(request: NextRequest) {
   return await updateSession(request)
 }
 
+// Solo el panel usa sesión: la tienda pública no necesita pasar por acá.
 export const config = {
-  matcher: [
-    /*
-     * Ejecutar el middleware en todas las rutas excepto:
-     * - _next/static (archivos estáticos)
-     * - _next/image (optimización de imágenes)
-     * - favicon.ico (favicon)
-     * - Archivos con extensiones de medios (svg, png, jpg, etc.)
-     */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  matcher: ['/admin', '/admin/:path*'],
 }

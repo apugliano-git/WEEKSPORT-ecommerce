@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { subirImagenProducto } from '@/lib/inventarioService';
+import { avisarCambioTienda } from '@/lib/tienda/avisar';
 
 export type Slide = {
   id: string;
@@ -162,6 +163,7 @@ export default function ConfiguracionPage() {
       if (error) {
         setMensaje({ tipo: 'error', texto: 'No se pudieron guardar los cambios: ' + error.message });
       } else {
+        avisarCambioTienda();
         setMensaje({ tipo: 'success', texto: 'Configuración actualizada exitosamente.' });
       }
     } catch {

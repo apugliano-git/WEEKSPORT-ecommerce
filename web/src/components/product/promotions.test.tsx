@@ -7,6 +7,7 @@ import { CartProvider } from '@/context/CartContext'
 import type { Producto } from '@/types'
 import { CatalogClient } from '@/components/catalog/CatalogClient'
 import { SearchProvider } from '@/context/SearchContext'
+import { toTarjetas, type ProductoCatalogo } from '@/lib/tienda/tarjetas'
 
 const product: Producto = {
   id: 'product-1', nombre: 'Remera', descripcion: '', categoria_id: 'category-1',
@@ -18,10 +19,11 @@ const product: Producto = {
   }],
 }
 
+const tarjeta = (producto: Producto) => toTarjetas([producto as ProductoCatalogo])[0]
 const oferta = { ...product, precio_promocional: null, en_oferta: true } as Producto
 
 it('Oferta oculta todos los precios de la tarjeta y conserva el nombre', () => {
-  const html = renderToStaticMarkup(<ProductCard producto={oferta} />)
+  const html = renderToStaticMarkup(<ProductCard producto={tarjeta(oferta)} />)
   expect(html).toContain('Oferta')
   expect(html).toContain('Remera')
   expect(html).not.toContain('$')
@@ -31,7 +33,7 @@ it('Oferta oculta todos los precios de la tarjeta y conserva el nombre', () => {
 it('incluye Oferta en promociones aunque no tenga precio promocional', () => {
   const html = renderToStaticMarkup(<SearchProvider><CatalogClient
     activeCategoryId="promociones"
-    productos={[oferta, { ...product, id: 'normal', nombre: 'Normal', precio_promocional: null }]}
+    productos={[oferta, { ...product, id: 'normal', nombre: 'Normal', precio_promocional: null }].map(tarjeta)}
   /></SearchProvider>)
   expect(html).toContain('Remera')
   expect(html).not.toContain('Normal')
@@ -46,7 +48,7 @@ it.each([1000, 1500])('la ficha de Oferta conserva el precio de su variante: %s'
 })
 
 describe.each([
-  ['tarjeta', (producto: Producto) => renderToStaticMarkup(<ProductCard producto={producto} />)],
+  ['tarjeta', (producto: Producto) => renderToStaticMarkup(<ProductCard producto={tarjeta(producto)} />)],
   ['ficha', (producto: Producto) => renderToStaticMarkup(<CartProvider><ProductInfo producto={producto} /></CartProvider>)],
 ] as const)('%s: promociones', (_, render) => {
   it('mantiene el precio anterior tachado para descuentos existentes', () => {

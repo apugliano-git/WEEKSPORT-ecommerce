@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 const { query } = vi.hoisted(() => ({ query: vi.fn() }))
 vi.mock('react', () => ({ cache: (fn: unknown) => fn }))
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: () => ({ retry: query }) }) }) }) }),
+vi.mock('@/lib/supabase/public', () => ({
+  createPublicClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: () => ({ retry: query }) }) }) }) }),
 }))
 import { getSiteConfig } from './siteConfig'
 beforeEach(() => query.mockReset())

@@ -1,12 +1,12 @@
 'use client'
 
 import React from 'react'
-import { Producto } from '@/types'
+import type { ProductoTarjeta } from '@/types'
 import { ProductCard } from '@/components/catalog/ProductCard'
 import Link from 'next/link'
 
 interface SimilarProductsProps {
-  similares: Producto[]
+  similares: ProductoTarjeta[]
   categoriaId: string
 }
 

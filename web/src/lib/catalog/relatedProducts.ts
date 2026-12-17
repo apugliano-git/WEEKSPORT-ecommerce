@@ -1,15 +1,3 @@
-import type { Producto, VarianteStock } from '@/types'
-
-export function visibleVariants(variants: VarianteStock[] | undefined): VarianteStock[] {
-  return (variants ?? []).filter(variant => variant.visible_en_catalogo)
-}
-
-export function filterVisibleInStock(products: Producto[]): Producto[] {
-  return products
-    .map(product => ({ ...product, variantes_stock: visibleVariants(product.variantes_stock) }))
-    .filter(product => product.variantes_stock?.some(variant => variant.cantidad > 0))
-}
-
 function stableHash(value: string): number {
   let hash = 2166136261
   for (let index = 0; index < value.length; index += 1) {

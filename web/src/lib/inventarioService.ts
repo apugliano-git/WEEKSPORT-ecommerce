@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/client';
+import { avisarCambioTienda } from '@/lib/tienda/avisar';
 import { parseProductCreationRpcResponse } from './security/inventoryRpc';
 import { validateImageUpload } from './security/uploads';
+import { comprimirImagen } from './imagenes/comprimir';
 import type { StockByColor } from './inventoryForm';
 
 const supabase = createClient();
@@ -45,6 +47,7 @@ export async function actualizarStockVariante(id: string, nuevoStock: number): P
       return { status: 'error', message: 'Supabase no confirmó el stock solicitado.' };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Stock actualizado con éxito.' };
   } catch {
     return { status: 'error', message: 'Fallo de red o excepción interna.' };
@@ -77,6 +80,7 @@ export async function crearArticuloCompleto(payload: NuevoArticuloPayload): Prom
       return { status: 'error', message: `Error en la base de datos: ${rpcResult.message}` };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Artículo completo y stock inicial registrados exitosamente en el sistema.' };
   } catch {
     return { status: 'error', message: 'Error desconocido' };
@@ -104,6 +108,7 @@ export async function desactivarProducto(productoId: string): Promise<ApiRespons
       return { status: 'error', message: `Base de datos rechazó la baja lógica: ${error.message}` };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Producto dado de baja lógica correctamente.' };
   } catch {
     return { status: 'error', message: 'Error interno al intentar dar de baja el artículo.' };
@@ -111,11 +116,12 @@ export async function desactivarProducto(productoId: string): Promise<ApiRespons
 }
 
 /**
- * Sube una imagen binaria a Supabase Storage con límite de 5MB.
+ * Achica la foto en el navegador y la sube a Supabase Storage (máximo 5 MB ya comprimida).
  * Retorna la URL pública absoluta del bucket.
  */
-export async function subirImagenProducto(file: File): Promise<{ url?: string; error?: string }> {
+export async function subirImagenProducto(original: File): Promise<{ url?: string; error?: string }> {
   try {
+    const file = await comprimirImagen(original);
     const validation = validateImageUpload(file);
     if (!validation.ok) {
       return { error: validation.error };
@@ -126,7 +132,7 @@ export async function subirImagenProducto(file: File): Promise<{ url?: string; e
     const { error: uploadError } = await supabase.storage
       .from('productos-imagenes')
       .upload(fileName, file, {
-        cacheControl: '3600',
+        cacheControl: '31536000', // el nombre es único: la foto nunca cambia
         contentType: file.type,
         upsert: false,
       });
@@ -170,6 +176,7 @@ export async function agregarColorAProducto(
       return { status: 'error', message: data.message || 'Error al agregar el color.' };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Color agregado con éxito.' };
   } catch {
     return { status: 'error', message: 'Fallo de red o excepción interna al agregar color.' };
@@ -196,6 +203,7 @@ export async function actualizarPrecioColor(
       return { status: 'error', message: data.message || 'Error al actualizar el precio.' };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Precio actualizado con éxito.' };
   } catch {
     return { status: 'error', message: 'Fallo de red o excepción interna al actualizar precio.' };

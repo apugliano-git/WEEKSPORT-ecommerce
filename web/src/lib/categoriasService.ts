@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { avisarCambioTienda } from '@/lib/tienda/avisar';
 import { subirImagenProducto } from './inventarioService';
 
 export async function guardarCategoria(id: string, nombre: string, file?: File): Promise<{
@@ -24,6 +25,7 @@ export async function guardarCategoria(id: string, nombre: string, file?: File):
 
     if (error) return { error: error.message };
     if (!data) return { error: 'No se pudo confirmar el guardado.' };
+    avisarCambioTienda();
     return { data };
   } catch {
     return { error: 'Error de conexión al guardar la categoría.' };

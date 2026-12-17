@@ -1,13 +1,13 @@
 'use client'
 
 import React from 'react'
-import { Producto } from '@/types'
+import type { Producto, ProductoTarjeta } from '@/types'
 import { ProductInfo } from './ProductInfo'
 import { SimilarProducts } from './SimilarProducts'
 
 interface ProductDetailProps {
   producto: Producto
-  similares: Producto[]
+  similares: ProductoTarjeta[]
 }
 
 export function ProductDetail({ producto, similares }: ProductDetailProps) {

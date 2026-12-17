@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Image from 'next/image'
 import { useCart } from '@/context/CartContext'
 import { procesarCheckoutWhatsApp } from '@/utils/whatsapp'
 import { cartItemSubtotal } from '@/utils/cartPricing'
@@ -51,11 +52,12 @@ export function CartDrawer({ telefonoWhatsapp }: { telefonoWhatsapp: string }) {
               <div key={item.variante_id} className="flex gap-4 bg-[#23232A] p-3 rounded-xl border border-white/5 shadow-sm">
                 <div className="w-20 h-24 bg-gray-800 rounded-lg overflow-hidden flex-shrink-0 relative">
                   {item.producto.imagenes[0] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img 
-                      src={item.producto.imagenes[0]} 
-                      alt={item.producto.nombre} 
-                      className="w-full h-full object-cover"
+                    <Image
+                      src={item.producto.imagenes[0]}
+                      alt={item.producto.nombre}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-xs text-gray-500">Sin img</div>

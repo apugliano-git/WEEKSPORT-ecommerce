@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Image from 'next/image'
 
 interface Category {
   id: string
@@ -54,9 +55,12 @@ export function CategoryGrid({ categories, activeCategoryId, onSelectCategory }:
               }`}
             >
               {/* Imagen de fondo */}
-              <div 
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                style={{ backgroundImage: `url(${bgImage})` }}
+              <Image
+                src={bgImage}
+                alt=""
+                fill
+                sizes="(min-width: 1280px) 290px, (min-width: 640px) 25vw, 50vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-110"
               />
               
               {/* Overlay oscuro */}
@@ -81,9 +85,12 @@ export function CategoryGrid({ categories, activeCategoryId, onSelectCategory }:
         }`}
       >
         {/* Fondo de Promociones (gradiente o imagen destacada) */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-          style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1607083206968-13611e3d76db?q=80&w=2000&auto=format&fit=crop)' }}
+        <Image
+          src="https://images.unsplash.com/photo-1607083206968-13611e3d76db?q=80&w=2000&auto=format&fit=crop"
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 1216px, 100vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#F400A1]/80 to-black/70 mix-blend-multiply transition-colors group-hover:from-[#F400A1]/90" />
         

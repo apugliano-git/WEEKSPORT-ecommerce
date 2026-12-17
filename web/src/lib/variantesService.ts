@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { avisarCambioTienda } from '@/lib/tienda/avisar';
 
 const supabase = createClient();
 
@@ -36,6 +37,7 @@ export async function actualizarVariante(
       return { status: 'error', message: error.message };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Variante actualizada con éxito.' };
   } catch {
     return { status: 'error', message: 'Fallo de red o excepción interna al actualizar variante.' };
@@ -55,6 +57,7 @@ export async function eliminarVariante(varianteId: string): Promise<ApiResponse>
       return { status: 'error', message: error.message };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Variante eliminada.' };
   } catch {
     return { status: 'error', message: 'Fallo de red o excepción interna al eliminar variante.' };

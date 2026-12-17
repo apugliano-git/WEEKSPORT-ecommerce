@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { avisarCambioTienda } from '@/lib/tienda/avisar';
 
 // Usamos el mismo patrón de inventarioService: instancia única del cliente SSR del navegador
 const supabase = createClient();
@@ -31,6 +32,7 @@ export async function actualizarProducto(productoId: string, datos: DatosProduct
       return { status: 'error', message: error.message };
     }
 
+    avisarCambioTienda();
     return { status: 'success', message: 'Producto actualizado con éxito.' };
   } catch {
     return { status: 'error', message: 'Fallo de red o excepción interna al actualizar producto.' };
@@ -50,6 +52,7 @@ export async function setPromocion(productoId: string, precio_promocional: numbe
       .single();
 
     if (error) return { status: 'error', message: error.message };
+    avisarCambioTienda();
     return { status: 'success', message: 'Promoción aplicada.' };
   } catch {
     return { status: 'error', message: 'Error al aplicar la promoción.' };
@@ -66,6 +69,7 @@ export async function clearPromocion(productoId: string): Promise<ApiResponse> {
       .single();
 
     if (error) return { status: 'error', message: error.message };
+    avisarCambioTienda();
     return { status: 'success', message: 'Promoción eliminada.' };
   } catch {
     return { status: 'error', message: 'Error al eliminar la promoción.' };
@@ -84,6 +88,7 @@ export async function setOferta(productoId: string, activa: boolean): Promise<Ap
       .single();
 
     if (error) return { status: 'error', message: error.message };
+    avisarCambioTienda();
     return { status: 'success', message: 'Oferta actualizada.' };
   } catch {
     return { status: 'error', message: 'Error al actualizar la oferta.' };
@@ -100,6 +105,7 @@ export async function eliminarProducto(productoId: string): Promise<ApiResponse>
       .single();
 
     if (error) return { status: 'error', message: error.message };
+    avisarCambioTienda();
     return { status: 'success', message: 'Producto eliminado correctamente.' };
   } catch {
     return { status: 'error', message: 'Error al eliminar el producto.' };

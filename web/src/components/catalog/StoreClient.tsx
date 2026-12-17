@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
-import { Producto } from '@/types'
+import React, { Suspense, useCallback, useEffect, useState } from 'react'
+import type { ProductoTarjeta } from '@/types'
 import { HeroBanner } from './HeroBanner'
 import type { Slide } from './HeroBanner'
 import { CategoryGrid } from './CategoryGrid'
@@ -10,7 +10,7 @@ import { CatalogClient } from './CatalogClient'
 import { useSearchParams } from 'next/navigation'
 
 interface StoreClientProps {
-  productos: Producto[]
+  productos: ProductoTarjeta[]
   categorias: { id: string; name: string; imagen_url?: string }[]
   config?: {
     hero_titulo?: string | null
@@ -25,13 +25,26 @@ interface StoreClientProps {
   } | null
 }
 
+/** Aislado en su propio Suspense: leer la URL acá no impide que la portada se sirva ya armada. */
+function LeerCategoriaDeUrl({ onChange }: { onChange: (categoria: string | null) => void }) {
+  const categoria = useSearchParams().get('categoria')
+  useEffect(() => onChange(categoria), [categoria, onChange])
+  return null
+}
+
 export function StoreClient({ productos, categorias, config }: StoreClientProps) {
-  const searchParams = useSearchParams()
-  const defaultCategory = searchParams.get('categoria')
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(defaultCategory)
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null)
+
+  const elegirCategoria = useCallback((categoria: string | null) => {
+    setActiveCategoryId(categoria)
+    window.history.replaceState(null, '', categoria ? `/?categoria=${encodeURIComponent(categoria)}` : '/')
+  }, [])
 
   return (
     <>
+      <Suspense fallback={null}>
+        <LeerCategoriaDeUrl onChange={setActiveCategoryId} />
+      </Suspense>
       <HeroBanner 
         heroTitulo={config?.hero_titulo ?? undefined}
         heroSubtitulo={config?.hero_subtitulo ?? undefined}
@@ -49,7 +62,7 @@ export function StoreClient({ productos, categorias, config }: StoreClientProps)
           <CategoryGrid 
             categories={categorias}
             activeCategoryId={activeCategoryId}
-            onSelectCategory={setActiveCategoryId}
+            onSelectCategory={elegirCategoria}
           />
         </div>
         

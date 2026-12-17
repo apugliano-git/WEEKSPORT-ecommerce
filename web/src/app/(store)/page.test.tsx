@@ -4,8 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 const { query, config } = vi.hoisted(() => ({ query: vi.fn(), config: vi.fn() }))
 vi.mock('@/lib/siteConfig', () => ({ getSiteConfig: config }))
 vi.mock('@/components/catalog/StoreClient', () => ({ StoreClient: () => null }))
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ from: (table: string) => ({
+vi.mock('@/lib/supabase/public', () => ({
+  createPublicClient: () => ({ from: (table: string) => ({
     select: () => table === 'categorias' ? { retry: () => query(table) } : { eq: () => ({ retry: () => query(table) }) },
   }) }),
 }))
@@ -35,7 +35,7 @@ it('entrega el hero real y categorías recuperadas a la portada', async () => {
       : { data: [{ id: 'cat', nombre: 'Calzas', imagen_url: '/calzas.webp' }], error: null, status: 200 }
   })
   const page = await HomePage()
-  const store = page.props.children.props.children
+  const store = page.props.children
   expect(store.props.config).toEqual(hero)
   expect(store.props.categorias).toEqual([{ id: 'cat', name: 'Calzas', imagen_url: '/calzas.webp' }])
 })

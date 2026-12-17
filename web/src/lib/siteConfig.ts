@@ -1,9 +1,9 @@
 import { cache } from 'react'
 import { readQuery } from '@/lib/supabase/readQuery'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 
 export const getSiteConfig = cache(async () => {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   return readQuery('configuracion_sitio', () => supabase
     .from('configuracion_sitio')
     .select('*')

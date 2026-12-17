@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
+import { avisarCambioTienda } from '@/lib/tienda/avisar';
 import { buildSalePayload } from './security/sales';
 
 // --- Interfaces de Tipado ---
@@ -86,6 +87,7 @@ export async function procesarVentaAtomicamente(
 
     // 4. Procesamiento exitoso del JSONB retornado
     if (data && data.status === 'success') {
+      avisarCambioTienda();
       return {
         status: 'success',
         venta_id: data.venta_id,
