@@ -38,7 +38,7 @@ function StockVariantRow({ variante, hideColor = false, onSaved }: { variante: V
     setErrorMessage('');
     
     const numericValue = inputValue as number;
-    const res = await actualizarStockVariante(variante.id, numericValue);
+    const res = await actualizarStockVariante(variante.id, numericValue, variante.cantidad);
     
     if (res.status === 'success') {
       setStatus('success');
@@ -109,7 +109,7 @@ function MobileVariantAdjust({ variante, onBack, onSaved }: { variante: Variante
     setStatus('saving');
     setErrorMessage('');
     
-    const res = await actualizarStockVariante(variante.id, finalStock);
+    const res = await actualizarStockVariante(variante.id, finalStock, currentStock);
     
     if (res.status === 'success') {
       setStatus('success');

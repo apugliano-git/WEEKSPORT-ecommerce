@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { useCart } from '@/context/CartContext';
+import { useFocoEnVentana } from '@/lib/useFocoEnVentana';
 import { ProductDetail } from './ProductDetail';
 import type { Producto, ProductoTarjeta } from '@/types';
 
@@ -12,19 +14,22 @@ interface ProductModalProps {
 
 export function ProductModal({ producto, similares }: ProductModalProps) {
   const router = useRouter();
+  const { isDrawerOpen } = useCart();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useFocoEnVentana(panelRef, true);
 
   const handleClose = useCallback(() => {
     router.back();
   }, [router]);
 
-  // Cerrar con Escape
+  // Cerrar con Escape, salvo que arriba esté abierto el carrito
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
+      if (e.key === 'Escape' && !isDrawerOpen) handleClose();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [handleClose]);
+  }, [handleClose, isDrawerOpen]);
 
   // Bloquear scroll del body mientras el modal está abierto
   useEffect(() => {
@@ -42,11 +47,14 @@ export function ProductModal({ producto, similares }: ProductModalProps) {
       onClick={handleClose}
       aria-modal="true"
       role="dialog"
+      aria-label={producto.nombre}
     >
       {/* Contenedor del modal — click aquí NO propaga al overlay */}
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className="
-          relative w-[95vw] max-w-4xl
+          outline-none relative w-[95vw] max-w-4xl
           bg-[#0F0F12] rounded-2xl border border-white/10
           shadow-[0_25px_60px_rgba(0,0,0,0.7)]
           my-auto

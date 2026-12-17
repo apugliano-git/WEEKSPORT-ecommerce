@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Image from 'next/image'
+import { useFocoEnVentana } from '@/lib/useFocoEnVentana'
 import { useCart } from '@/context/CartContext'
 import { procesarCheckoutWhatsApp } from '@/utils/whatsapp'
 import { cartItemSubtotal } from '@/utils/cartPricing'
@@ -9,6 +10,8 @@ import { cartItemSubtotal } from '@/utils/cartPricing'
 export function CartDrawer({ telefonoWhatsapp }: { telefonoWhatsapp: string }) {
   const { cart, avisos, isDrawerOpen, closeDrawer, removeItem, updateQuantity, totalPrice } = useCart()
   const [nombre, setNombre] = useState('')
+  const panelRef = useRef<HTMLDivElement>(null)
+  useFocoEnVentana(panelRef, isDrawerOpen)
 
   const handleCheckout = (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,7 +29,7 @@ export function CartDrawer({ telefonoWhatsapp }: { telefonoWhatsapp: string }) {
       />
       
       {/* Drawer */}
-      <div role="dialog" aria-label="Tu carrito" inert={!isDrawerOpen} className={`fixed inset-y-0 right-0 z-[100] w-full sm:w-[420px] flex flex-col bg-[#1A1A20] shadow-2xl border-l border-white/10 transform transition-transform duration-300 ease-in-out ${isDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-label="Tu carrito" onKeyDown={(e) => { if (e.key === 'Escape') closeDrawer() }} inert={!isDrawerOpen} className={`outline-none fixed inset-y-0 right-0 z-[100] w-full sm:w-[420px] flex flex-col bg-[#1A1A20] shadow-2xl border-l border-white/10 transform transition-transform duration-300 ease-in-out ${isDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-white/10">

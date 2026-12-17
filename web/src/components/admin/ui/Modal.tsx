@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef } from 'react'
+import { useFocoEnVentana } from '@/lib/useFocoEnVentana'
 
 interface ModalProps {
   isOpen: boolean
@@ -12,6 +13,7 @@ interface ModalProps {
 
 export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
+  useFocoEnVentana(panelRef, isOpen)
 
   // Cerrar con Escape
   useEffect(() => {
@@ -40,7 +42,8 @@ export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) 
     >
       <div
         ref={panelRef}
-        className="bg-[#1A1A20] w-full max-w-lg rounded-xl border border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fadeIn"
+        tabIndex={-1}
+        className="outline-none bg-[#1A1A20] w-full max-w-lg rounded-xl border border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fadeIn"
       >
         {/* Header */}
         <div className="p-6 border-b border-white/5 flex justify-between items-center flex-shrink-0">

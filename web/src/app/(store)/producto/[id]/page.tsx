@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ProductDetail } from '@/components/product/ProductDetail'
 import { getProducto, getSimilares } from '@/lib/tienda/catalogo'
+import { datosProducto } from '@/lib/tienda/datosEstructurados'
 
 export const revalidate = 300
 
@@ -34,5 +35,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const producto = await getProducto((await params).id)
   if (!producto) notFound()
 
-  return <ProductDetail producto={producto} similares={await getSimilares(producto)} />
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosProducto(producto) }} />
+      <ProductDetail producto={producto} similares={await getSimilares(producto)} />
+    </>
+  )
 }
