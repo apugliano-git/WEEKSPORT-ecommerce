@@ -9,9 +9,9 @@ export function buildContentSecurityPolicy(isDevelopment: boolean, supabaseOrigi
   return [
     "default-src 'self'",
     `script-src ${scriptSource}`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' blob: data: https:",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' blob: data: ${supabaseOrigin} https://images.unsplash.com`,
+    "font-src 'self'",
     `connect-src 'self' ${supabaseOrigin} ${supabaseWebSocketOrigin}`,
     "object-src 'none'",
     "base-uri 'self'",

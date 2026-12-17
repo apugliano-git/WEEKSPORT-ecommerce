@@ -10,4 +10,9 @@ describe('buildContentSecurityPolicy', () => {
     expect(production).toContain("script-src 'self' 'unsafe-inline'")
     expect(production).not.toContain("'unsafe-eval'")
   })
+
+  it('solo permite imágenes de orígenes conocidos', () => {
+    const imagenes = buildContentSecurityPolicy(false, 'https://example.supabase.co').split('; ').find(d => d.startsWith('img-src'))
+    expect(imagenes).toBe("img-src 'self' blob: data: https://example.supabase.co https://images.unsplash.com")
+  })
 })
