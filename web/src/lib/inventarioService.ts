@@ -151,6 +151,10 @@ export async function subirImagenProducto(original: File): Promise<{ url?: strin
   }
 }
 
+const PRECIO_INVALIDO = { status: 'error', message: 'Ingresá un precio válido mayor a 0.' } as const;
+
+const esPrecioValido = (precio: number) => Number.isFinite(precio) && precio > 0;
+
 /**
  * Agrega un nuevo color a un producto existente (creando variantes para todos los talles).
  */
@@ -160,6 +164,7 @@ export async function agregarColorAProducto(
   precio: number,
   cantidadInicial: number = 0
 ): Promise<{ status: 'success' | 'error'; message: string }> {
+  if (!esPrecioValido(precio)) return PRECIO_INVALIDO;
   try {
     const { data, error } = await supabase.rpc('agregar_color_a_producto', {
       p_producto_id: productoId,
@@ -188,6 +193,7 @@ export async function actualizarPrecioColor(
   color: string,
   precioNuevo: number
 ): Promise<{ status: 'success' | 'error'; message: string }> {
+  if (!esPrecioValido(precioNuevo)) return PRECIO_INVALIDO;
   try {
     const { data, error } = await supabase.rpc('actualizar_precio_color', {
       p_producto_id: productoId,

@@ -243,7 +243,6 @@ export default function NuevoArticuloPage() {
                   <option value="Hombre">Hombre</option>
                   <option value="Mujer">Mujer</option>
                   <option value="Niños">Niños</option>
-                  <option value="Niñas">Niñas</option>
                 </select>
               </div>
 

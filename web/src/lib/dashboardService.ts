@@ -1,3 +1,4 @@
+import { inicioDeMes } from '@/lib/fechas';
 import { createClient } from '@/lib/supabase/server';
 
 export interface MetricasInventario {
@@ -18,15 +19,15 @@ interface ProductStockRow {
 export async function obtenerMetricasInventario(): Promise<MetricasInventario> {
   const supabase = await createClient();
   
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
-
-  const [{ count: productosActivos }, { data: productos }, { count: ventasDelMes }] = await Promise.all([
+  const resultados = await Promise.all([
     supabase.from('productos').select('*', { count: 'exact', head: true }).eq('activo', true),
     supabase.from('productos').select('id, variantes_stock (cantidad)'),
-    supabase.from('ventas_historico').select('*', { count: 'exact', head: true }).gte('created_at', startOfMonth.toISOString()),
+    supabase.from('ventas_historico').select('*', { count: 'exact', head: true }).gte('created_at', inicioDeMes(new Date()).toISOString()),
   ]);
+  // Mostrar 0 ante una falla haría creer que no hay productos o ventas.
+  const fallo = resultados.find(({ error }) => error);
+  if (fallo) throw new Error('No se pudieron cargar las métricas', { cause: fallo.error });
+  const [{ count: productosActivos }, { data: productos }, { count: ventasDelMes }] = resultados;
 
   let productosSinStock = 0;
   let variantesCriticas = 0;
@@ -58,11 +59,12 @@ export async function obtenerMetricasInventario(): Promise<MetricasInventario> {
 
 export async function obtenerVentasRecientes(limit: number = 5) {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('ventas_historico')
     .select('id, created_at, items, detalles')
     .order('created_at', { ascending: false })
     .limit(limit);
+  if (error) throw new Error('No se pudieron cargar las ventas', { cause: error });
 
-  return data || [];
+  return data;
 }

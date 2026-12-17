@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { VentaDetalle } from '@/components/admin/VentaDetalle';
+import { ZONA_HORARIA } from '@/lib/fechas';
 import type { VentaItem } from '@/lib/ventasService';
 
 interface VentaRow {
@@ -13,7 +14,7 @@ interface VentaRow {
 
 function formatFecha(fechaStr: string) {
   const d = new Date(fechaStr);
-  return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short', timeZone: ZONA_HORARIA }) + ', ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: ZONA_HORARIA });
 }
 
 function resumirItems(items: VentaItem[] | null) {

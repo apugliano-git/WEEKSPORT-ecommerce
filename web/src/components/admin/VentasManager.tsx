@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { procesarVentaAtomicamente, VentaItem } from '@/lib/ventasService';
 import { Producto, Categoria } from '@/types';
 
@@ -20,6 +21,7 @@ interface VentasManagerProps {
 }
 
 export function VentasManager({ productos, categorias }: VentasManagerProps) {
+  const router = useRouter();
   const [carrito, setCarrito] = useState<CarritoItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -200,6 +202,7 @@ export function VentasManager({ productos, categorias }: VentasManagerProps) {
           texto: `Venta confirmada exitosamente. ID de operación transaccional: ${resultado.venta_id}`
         });
         setCarrito([]);
+        router.refresh(); // el stock en pantalla quedó viejo
       } else {
         setMensaje({
           tipo: 'error',

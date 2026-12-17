@@ -1,5 +1,6 @@
 import React from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { readQuery } from '@/lib/supabase/readQuery'
 import { StockManager } from '@/components/admin/StockManager'
 
 export const revalidate = 0; // Server Component dinámico
@@ -14,12 +15,13 @@ export default async function AdminStockPage({
   const params = await searchParams
   const buscar = typeof params.buscar === 'string' ? params.buscar : ''
 
-  const [{ data: categoriasData }, { data: productosData }] = await Promise.all([
-    supabase.from('categorias').select('*'),
-    supabase
+  const [categoriasData, productosData] = await Promise.all([
+    readQuery('categorias', () => supabase.from('categorias').select('*').retry(false)),
+    readQuery('productos', () => supabase
       .from('productos')
       .select('*, variantes_stock (*)')
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .retry(false)),
   ])
   
   const categorias = categoriasData || []

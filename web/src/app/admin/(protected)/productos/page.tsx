@@ -1,5 +1,6 @@
 import React from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { readQuery } from '@/lib/supabase/readQuery'
 import { ProductTable } from '@/components/admin/ProductTable'
 
 export const revalidate = 0; // Server Component dinámico
@@ -7,13 +8,14 @@ export const revalidate = 0; // Server Component dinámico
 export default async function AdminProductosPage() {
   const supabase = await createClient()
 
-  const [{ data: categoriasData }, { data: tallesData }, { data: productosData }] = await Promise.all([
-    supabase.from('categorias').select('*'),
-    supabase.from('talles_por_tipo').select('*').order('orden', { ascending: true }),
-    supabase
+  const [categoriasData, tallesData, productosData] = await Promise.all([
+    readQuery('categorias', () => supabase.from('categorias').select('*').retry(false)),
+    readQuery('talles', () => supabase.from('talles_por_tipo').select('*').order('orden', { ascending: true }).retry(false)),
+    readQuery('productos', () => supabase
       .from('productos')
       .select('*, variantes_stock (*)')
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .retry(false)),
   ])
 
   const categorias = categoriasData || []

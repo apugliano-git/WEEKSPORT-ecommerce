@@ -330,6 +330,7 @@ function MobileColorGroupBlock({ productoId, grupo, onRefresh, onSelectVariant }
   const [isEditingPrice, setIsEditingPrice] = useState(false);
   const [newPrice, setNewPrice] = useState(grupo.precio);
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSavePrice = async () => {
     setStatus('saving');
@@ -340,6 +341,7 @@ function MobileColorGroupBlock({ productoId, grupo, onRefresh, onSelectVariant }
       onRefresh();
     } else {
       setStatus('error');
+      setErrorMsg(res.message);
     }
   };
 
@@ -359,7 +361,7 @@ function MobileColorGroupBlock({ productoId, grupo, onRefresh, onSelectVariant }
           {!isEditingPrice && (
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-emerald-400 font-mono text-sm">{grupo.precio.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}</span>
-              <button onClick={() => { setNewPrice(grupo.precio); setIsEditingPrice(true); }} className="p-1.5 bg-white/5 rounded-lg text-gray-400 hover:text-white transition-colors">
+              <button onClick={() => { setNewPrice(grupo.precio); setStatus('idle'); setIsEditingPrice(true); }} className="p-1.5 bg-white/5 rounded-lg text-gray-400 hover:text-white transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
               </button>
             </div>
@@ -372,6 +374,7 @@ function MobileColorGroupBlock({ productoId, grupo, onRefresh, onSelectVariant }
             <button onClick={() => setIsEditingPrice(false)} disabled={status === 'saving'} className="px-3 py-2 bg-zinc-800 text-gray-300 rounded-lg text-sm font-bold transition-colors">X</button>
           </div>
         )}
+        {isEditingPrice && status === 'error' && <p role="alert" className="text-xs text-red-400">{errorMsg}</p>}
       </div>
       
       {isOpen && (
@@ -464,6 +467,7 @@ function ColorGroupBlock({ productoId, grupo, onRefresh, onStockSaved }: { produ
   const [isEditingPrice, setIsEditingPrice] = useState(false);
   const [newPrice, setNewPrice] = useState(grupo.precio);
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSavePrice = async () => {
     setStatus('saving');
@@ -474,6 +478,7 @@ function ColorGroupBlock({ productoId, grupo, onRefresh, onStockSaved }: { produ
       onRefresh();
     } else {
       setStatus('error');
+      setErrorMsg(res.message);
     }
   };
 
@@ -500,10 +505,11 @@ function ColorGroupBlock({ productoId, grupo, onRefresh, onStockSaved }: { produ
           ) : (
             <div className="flex items-center gap-2">
               <span className="text-emerald-400 font-mono text-sm">{grupo.precio.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}</span>
-              <button onClick={() => { setNewPrice(grupo.precio); setIsEditingPrice(true); }} className="text-[10px] text-gray-500 hover:text-white uppercase tracking-wider font-bold underline decoration-white/20 underline-offset-2">Editar precio</button>
+              <button onClick={() => { setNewPrice(grupo.precio); setStatus('idle'); setIsEditingPrice(true); }} className="text-[10px] text-gray-500 hover:text-white uppercase tracking-wider font-bold underline decoration-white/20 underline-offset-2">Editar precio</button>
             </div>
           )}
         </div>
+        {isEditingPrice && status === 'error' && <p role="alert" className="text-xs text-red-400">{errorMsg}</p>}
       </div>
       {isOpen && (
         <div className="overflow-x-auto">

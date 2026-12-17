@@ -3,6 +3,7 @@
 import React from 'react';
 import { Modal } from '@/components/admin/ui/Modal';
 import { VentaItem } from '@/lib/ventasService';
+import { ZONA_HORARIA } from '@/lib/fechas';
 
 interface VentaRow {
   id: string;
@@ -22,7 +23,8 @@ function formatFecha(fechaStr: string) {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }) + ' a las ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    timeZone: ZONA_HORARIA,
+  }) + ' a las ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: ZONA_HORARIA });
 }
 
 function formatPrecio(n: number) {
