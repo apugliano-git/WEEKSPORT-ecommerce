@@ -113,9 +113,9 @@ export function ProductInfo({ producto }: ProductInfoProps) {
 
       {producto.descripcion && (
         <div className="mt-6">
-          <h3 className="text-sm font-medium text-white/70 uppercase tracking-widest mb-3">
+          <h2 className="text-sm font-medium text-white/70 uppercase tracking-widest mb-3">
             Descripción
-          </h3>
+          </h2>
           <div className="text-white/80 font-sans text-base leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full">
             {producto.descripcion}
           </div>
@@ -149,8 +149,10 @@ export function ProductInfo({ producto }: ProductInfoProps) {
                     className={`px-4 py-2 rounded-full border text-sm font-medium transition-all ${
                       isSelected 
                         ? 'border-[#F400A1] bg-[#F400A1]/10 text-white' 
-                        : 'border-white/20 hover:border-white/50 text-white/80'
-                    } ${!hasStockWithThisColor ? 'opacity-50 line-through' : ''}`}
+                        : hasStockWithThisColor
+                          ? 'border-white/20 hover:border-white/50 text-white/80'
+                          : 'border-white/10 hover:border-white/30 text-white/55'
+                    } ${!hasStockWithThisColor ? 'line-through' : ''}`}
                   >
                     {color}
                   </button>
@@ -186,8 +188,10 @@ export function ProductInfo({ producto }: ProductInfoProps) {
                       className={`w-12 h-12 flex items-center justify-center rounded-full border font-medium transition-all ${
                         isSelected
                           ? 'border-[#F400A1] bg-[#F400A1]/10 text-white'
-                          : 'border-white/20 hover:border-white/50 text-white/80'
-                      } ${!hasStock ? 'opacity-30 relative after:content-[""] after:absolute after:w-full after:h-[1px] after:bg-white/50 after:-rotate-45' : ''}`}
+                          : hasStock
+                            ? 'border-white/20 hover:border-white/50 text-white/80'
+                            : 'border-white/10 hover:border-white/30 text-white/55'
+                      } ${!hasStock ? 'relative after:content-[""] after:absolute after:w-full after:h-[1px] after:bg-white/50 after:-rotate-45' : ''}`}
                     >
                       {talle}
                     </button>

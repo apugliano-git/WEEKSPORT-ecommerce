@@ -98,18 +98,23 @@ export function ProductGallery({ imagenes, nombre }: ProductGalleryProps) {
 
       {/* Dots Indicadores */}
       {hasMultiple && (
-        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 px-4 z-10 md:-bottom-8 md:relative">
+        <div className="absolute bottom-4 left-0 right-0 flex justify-center px-4 z-10 md:-bottom-8 md:relative">
           {imagenes.map((_, i) => (
             <button
               key={i}
               onClick={() => scrollToImage(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === activeIndex 
-                  ? 'w-6 bg-white md:bg-[#F400A1]' 
-                  : 'w-1.5 bg-white/50 md:bg-white/20'
-              }`}
+              className="flex h-6 min-w-6 items-center justify-center px-1"
               aria-label={`Ir a imagen ${i + 1}`}
-            />
+              aria-current={i === activeIndex}
+            >
+              <span
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === activeIndex
+                    ? 'w-6 bg-white md:bg-[#F400A1]'
+                    : 'w-1.5 bg-white/50 md:bg-white/20'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

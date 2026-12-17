@@ -24,23 +24,29 @@ export interface NuevoArticuloPayload {
 }
 
 /**
- * Actualiza el stock absoluto de una variante específica identificada por su 'id'.
+ * Guarda el stock de una variante solo si sigue siendo `stockAnterior`, el que se veía
+ * en pantalla. Así un ajuste no borra una venta hecha mientras tanto.
  */
-export async function actualizarStockVariante(id: string, nuevoStock: number): Promise<ApiResponse> {
+export async function actualizarStockVariante(id: string, nuevoStock: number, stockAnterior: number): Promise<ApiResponse> {
   try {
-    if (nuevoStock < 0) {
-      return { status: 'error', message: 'El stock no puede ser negativo.' };
+    if (!Number.isInteger(nuevoStock) || nuevoStock < 0) {
+      return { status: 'error', message: 'El stock debe ser un número entero, 0 o mayor.' };
     }
 
     const { data, error } = await supabase
       .from('variantes_stock')
       .update({ cantidad: nuevoStock })
       .eq('id', id)
+      .eq('cantidad', stockAnterior)
       .select('id, cantidad')
-      .single();
+      .maybeSingle();
 
     if (error) {
       return { status: 'error', message: error.message };
+    }
+
+    if (!data) {
+      return { status: 'error', message: 'El stock cambió mientras tenías esta pantalla abierta. Recargá la página y volvé a intentar.' };
     }
 
     if (data.cantidad !== nuevoStock) {
@@ -84,34 +90,6 @@ export async function crearArticuloCompleto(payload: NuevoArticuloPayload): Prom
     return { status: 'success', message: 'Artículo completo y stock inicial registrados exitosamente en el sistema.' };
   } catch {
     return { status: 'error', message: 'Error desconocido' };
-  }
-}
-
-/**
- * Realiza una baja lógica del producto seteando su estado 'activo' a false.
- * Esto evita que aparezca en el catálogo público sin perder su historial de ventas ni romper la integridad referencial.
- */
-export async function desactivarProducto(productoId: string): Promise<ApiResponse> {
-  try {
-    if (!productoId) {
-      return { status: 'error', message: 'El ID de producto es inválido.' };
-    }
-
-    const { error } = await supabase
-      .from('productos')
-      .update({ activo: false })
-      .eq('id', productoId)
-      .select('id')
-      .single();
-
-    if (error) {
-      return { status: 'error', message: `Base de datos rechazó la baja lógica: ${error.message}` };
-    }
-
-    avisarCambioTienda();
-    return { status: 'success', message: 'Producto dado de baja lógica correctamente.' };
-  } catch {
-    return { status: 'error', message: 'Error interno al intentar dar de baja el artículo.' };
   }
 }
 
